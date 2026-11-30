@@ -10,7 +10,7 @@ namespace Ezereal
 
         private void Awake()
         {
-            SetCameraView(CameraViews.close);
+            SetCameraView(CameraViews.locked);
         }
 
         void OnSwitchCamera()

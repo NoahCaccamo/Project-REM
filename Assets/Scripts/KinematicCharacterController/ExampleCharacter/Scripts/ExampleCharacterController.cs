@@ -850,20 +850,17 @@ namespace KinematicCharacterController.Examples
                 RightHandController.StopGrab();
             }
 
-            if (!wantsGrabL || !wantsGrabR)
+            // Both hands let go of the fish (covers Approaching and Wrangling, and also hand slips)
+            if (currentFish != null && !isGrabbingL && !isGrabbingR)
             {
-                if (currentFish != null && currentFish.IsBeingWrangled())
-                {
-                    // Check if BOTH hands released (complete release)
-                    if (!isGrabbingL && !isGrabbingR)
-                    {
-                        currentFish.OnReleased();
-                        currentFish = null;
-                    }
-                }
+                FishWrangler releasedFish = currentFish;
+                currentFish = null;
+                releasedFish.OnReleasedByPlayer(); // no-op if the fish is already fleeing
             }
 
-            if (currentFish != null && currentFish.IsBeingWrangled() && MinigameManager.Instance != null)
+            if (currentFish != null
+                && (currentFish.currentState == FishWrangler.FishState.Wrangling || currentFish.currentState == FishWrangler.FishState.Approaching)
+                && MinigameManager.Instance != null)
             {
                 MinigameManager.Instance.SetBothHandsGripping(isGrabbingL && isGrabbingR);
             }

@@ -61,7 +61,7 @@ namespace KinematicCharacterController.Examples
                     isGrabbingL = true;
                     OnPlayerGrabbed();
                     // NEW: Only set currentFish if not already set (left hand might have grabbed first)
-                    if (currentFish == null)
+                    if (currentFish == null && fish.currentState != FishWrangler.FishState.Fleeing)
                     {
                         currentFish = fish;
                     }
@@ -83,7 +83,7 @@ namespace KinematicCharacterController.Examples
                     Motor.ForceUnground();
 
                     // NEW: Start minigame on FIRST hand grab (even if only one hand)
-                    if (!fish.IsBeingWrangled())
+                    if (fish.currentState != FishWrangler.FishState.Wrangling)
                     {
                         fish.OnGrabbedByPlayer(this, isGrabbingL, isGrabbingR);
                     }
@@ -147,7 +147,7 @@ namespace KinematicCharacterController.Examples
             if (Physics.SphereCast(origin, grabRadius, direction, out RaycastHit fishHit, grabDistance * 2, climbableLayer))
             {
                 FishWrangler fish = fishHit.collider.GetComponent<FishWrangler>();
-                if (fish != null)
+                if (fish != null && fish.currentState != FishWrangler.FishState.Fleeing)
                 {
                     isGrabbingR = true;
                     OnPlayerGrabbed();
@@ -173,7 +173,7 @@ namespace KinematicCharacterController.Examples
                     Motor.ForceUnground();
 
                     // NEW: Start minigame on FIRST hand grab (even if only one hand)
-                    if (!fish.IsBeingWrangled())
+                    if (fish.currentState != FishWrangler.FishState.Wrangling)
                     {
                         fish.OnGrabbedByPlayer(this, isGrabbingL, isGrabbingR);
                     }
@@ -371,7 +371,7 @@ namespace KinematicCharacterController.Examples
             float outerRadius = maxStaticClimbRadius;
 
             // NEW: If grabbing a fish, update anchors using stored local offsets
-            if (currentFish != null && currentFish.IsBeingWrangled())
+            if (currentFish != null && currentFish.currentState == FishWrangler.FishState.Wrangling)
             {
                 // Convert local offsets back to world space (accounts for fish rotation & position)
                 if (isGrabbingL)
@@ -504,7 +504,7 @@ namespace KinematicCharacterController.Examples
         {
             point = Vector3.zero;
 
-            if (currentFish == null || !currentFish.IsBeingWrangled() || !isGrabbingL || !isGrabbingR)
+            if (currentFish == null || currentFish.currentState != FishWrangler.FishState.Wrangling || !isGrabbingL || !isGrabbingR)
             {
                 return false;
             }

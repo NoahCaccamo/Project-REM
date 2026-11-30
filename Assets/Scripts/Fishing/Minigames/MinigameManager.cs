@@ -28,6 +28,16 @@ public class MinigameManager : MonoBehaviour
     [Tooltip("Minigame speed while only one hand is holding the fish. 0 = fully paused.")]
     [SerializeField, Range(0f, 1f)] float oneHandTimeScale = 0.25f;
 
+    [Header("Grip Opacity")]
+    [Tooltip("View opacity while both hands are gripping (full control).")]
+    [SerializeField, Range(0f, 1f)] float bothHandsAlpha = 1f;
+    [Tooltip("Alpha units per second when fading in to both-hands opacity.")]
+    [SerializeField] float fadeInSpeed = 8f;
+    [Tooltip("Alpha units per second when fading back to the one-hand opacity.")]
+    [SerializeField] float fadeOutSpeed = 4f;
+
+    float oneHandAlpha; // taken from the RawImage color set in the inspector
+
     bool bothHandsGripping;
 
     RenderTexture rt;
@@ -39,6 +49,8 @@ public class MinigameManager : MonoBehaviour
     void Awake()
     {
         Instance = this;
+
+        oneHandAlpha = view.color.a;
 
         rt = new RenderTexture(textureSize.x, textureSize.y, depthBits,
             RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB)
@@ -82,6 +94,8 @@ public class MinigameManager : MonoBehaviour
 
         if (active != null)
         {
+            UpdateViewOpacity();
+
             float horizontalInput = 0f;
             if (Input.GetKey(KeyCode.A)) horizontalInput -= 1f;
             if (Input.GetKey(KeyCode.D)) horizontalInput += 1f;
@@ -106,6 +120,7 @@ public class MinigameManager : MonoBehaviour
         active.Begin(rt);
         ApplyGripState();
 
+        SetViewAlpha(oneHandAlpha);
         view.gameObject.SetActive(true);
         return active;
     }
@@ -121,6 +136,7 @@ public class MinigameManager : MonoBehaviour
         active.Begin(rt);
         ApplyGripState();
 
+        SetViewAlpha(oneHandAlpha);
         view.gameObject.SetActive(true);
         return active;
     }
@@ -164,6 +180,23 @@ public class MinigameManager : MonoBehaviour
         if (active == null) return;
 
         active.SetGripState(bothHandsGripping ? 1f : oneHandTimeScale, bothHandsGripping);
+    }
+
+    void UpdateViewOpacity()
+    {
+        float target = bothHandsGripping ? bothHandsAlpha : oneHandAlpha;
+        float speed = target > view.color.a ? fadeInSpeed : fadeOutSpeed;
+
+        Color c = view.color;
+        c.a = Mathf.MoveTowards(c.a, target, speed * Time.unscaledDeltaTime);
+        view.color = c;
+    }
+
+    void SetViewAlpha(float alpha)
+    {
+        Color c = view.color;
+        c.a = alpha;
+        view.color = c;
     }
 
 }
