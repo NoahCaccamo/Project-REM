@@ -850,18 +850,21 @@ namespace KinematicCharacterController.Examples
                 RightHandController.StopGrab();
             }
 
-            if (!wantsGrabL || !wantsGrabR)
+            // Both hands let go of the fish (covers Approaching and Wrangling, and also hand slips)
+            if (currentFish != null && !isGrabbingL && !isGrabbingR)
             {
-                if (currentFish != null && currentFish.IsBeingWrangled())
-                {
-                    // Check if BOTH hands released (complete release)
-                    if (!isGrabbingL && !isGrabbingR)
-                    {
-                        currentFish.OnReleased();
-                        currentFish = null;
-                    }
-                }
+                FishWrangler releasedFish = currentFish;
+                currentFish = null;
+                releasedFish.OnReleasedByPlayer(); // no-op if the fish is already fleeing
             }
+
+            if (currentFish != null
+                && (currentFish.currentState == FishWrangler.FishState.Wrangling || currentFish.currentState == FishWrangler.FishState.Approaching)
+                && MinigameManager.Instance != null)
+            {
+                MinigameManager.Instance.SetBothHandsGripping(isGrabbingL && isGrabbingR);
+            }
+
 
             if (!isGrabbingL && !isGrabbingR && CurrentCharacterState == CharacterState.Climbing)
             {
@@ -1893,6 +1896,26 @@ namespace KinematicCharacterController.Examples
             {
                 _isBouncing = false;
             }
+        }
+
+        /// <summary>
+        /// Called when the fish being wrangled is captured. Releases both hands and clears the fish reference.
+        /// The release cooldown stops the hands from instantly re-grabbing the fish before it is destroyed.
+        /// </summary>
+        public void OnFishCaptured()
+        {
+            currentFish = null;
+
+            if (isGrabbingL || isGrabbingR)
+            {
+                _lastGrabReleaseTime = Time.time;
+            }
+
+            isGrabbingL = false;
+            isGrabbingR = false;
+
+            LeftHandController.StartReleaseCooldown();
+            RightHandController.StartReleaseCooldown();
         }
 
         protected void OnLeaveStableGround()

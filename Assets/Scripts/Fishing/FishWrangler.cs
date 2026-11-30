@@ -2,22 +2,23 @@ using KinematicCharacterController.Examples;
 using UnityEngine;
 
 /// <summary>
-/// AI controller for fish that can be wrangled. Fish idles, wanders, and when grabbed
-/// enters a looping path movement pattern with bucking behavior.
-/// Works with the climbing system so player doesn't fall while wrangling.
+/// Per-fish controller. Idle: wanders inside its spawn collider. When grabbed it swims to the
+/// nearest wrangling spline on its layer, then follows it while bucking. Scared fish flee and fade out.
 /// </summary>
-[RequireComponent(typeof(Collider))]
 public class FishWrangler : MonoBehaviour
 {
-    [Header("Minigame Selection")]
-    public MinigameType minigameType = MinigameType.GuitarHero;
+    public enum FishState { Idle, Approaching, Wrangling, Fleeing }
+    public enum MinigameType { GuitarHero, BulletHell, Platformer }
 
     [Header("Fish Behavior")]
     public FishState currentState = FishState.Idle;
-    public float idleSpeed = 1f;
+    public float idleSpeed = 1.5f;
+    public float turnSpeed = 3f;
     public float wrangleSpeed = 8f;
-    public float wrangleLoopRadius = 10f;
-    public Transform loopCenter;
+    public float approachSpeed = 10f;
+    public float fleeSpeed = 12f;
+    public float fleeFadeDuration = 1.5f;
+    public float fleeDistance = 15f;
 
     [Header("Bucking Behavior")]
     public float buckDuration = 2f;
@@ -29,127 +30,115 @@ public class FishWrangler : MonoBehaviour
 
     [Header("Wrangling Requirements")]
     public int notesRequiredToCapture = 10;
-    public ItemObject capturedFishItem; // The item rewarded on successful capture
 
-    // Internal state
-    private bool isBeingWrangled = false;
-    private float wrangleAngle = 0f;
-    private float buckTimer = 0f;
-    private float buckCooldownTimer = 0f;
-    private bool isBucking = false;
-    private int successfulNotesHit = 0;
+    // Runtime data (set by FishManager)
+    public FishDefinition Definition { get; private set; }
+    public FishManager Manager { get; private set; }
+    public int LayerIndex { get; private set; }
+    public Collider SpawnArea { get; private set; }
+    public float DifficultyModifier => Definition != null ? Definition.difficultyModifier : 1f;
 
-    // Track initial grab position to prevent teleporting
-    private bool isFirstWrangleFrame = false;
-
-    // Wrangling players
     private ExampleCharacterController wranglingPlayer;
-    private FishWranglingMinigame guitarHeroMinigame;
-    private BulletHellFishMinigame bulletHellMinigame;
-    private PlatformerFishMinigame platformerMinigame;
+    private MinigameRoot chosenMinigame;
+    private bool isBeingWrangled;
+    private bool isBucking;
+    private float buckTimer;
+    private float buckCooldownTimer;
 
-    public enum FishState
+    // Idle wander
+    private Vector3 wanderTarget;
+
+    // Spline following
+    private WranglingSpline spline;
+    private float splineT;
+
+    // Fleeing
+    private Vector3 fleeTarget;
+    private float fadeTimer;
+    private bool fleeFading;
+
+    public void Initialize(FishManager manager, int layerIndex, FishDefinition definition, Collider spawnArea)
     {
-        Idle,
-        Wrangling
-    }
+        Manager = manager;
+        LayerIndex = layerIndex;
+        Definition = definition;
+        SpawnArea = spawnArea;
 
-    public enum MinigameType
-    {
-        GuitarHero,
-        BulletHell,
-        Platformer
-    }
+        float size = Random.Range(definition.sizeRange.x, definition.sizeRange.y);
+        transform.localScale *= size;
 
-    void Start()
-    {
-        if (loopCenter == null)
+        if (definition.possibleMinigames.Count > 0)
         {
-            loopCenter = transform;
+            chosenMinigame = definition.possibleMinigames[Random.Range(0, definition.possibleMinigames.Count)];
         }
 
-        buckCooldownTimer = Random.Range(buckCooldownMin, buckCooldownMax);
-
-        // Initialize minigames based on selection
-        InitializeMinigames();
-
-        // Make sure we're on a layer the climbing system can detect
-        if (gameObject.layer == 0) // If on default layer
-        {
-            Debug.LogWarning("FishWrangler should be on 'Climbable' layer for climbing to work!");
-        }
-    }
-
-    private void InitializeMinigames()
-    {
-        // Create Guitar Hero minigame
-        guitarHeroMinigame = GetComponent<FishWranglingMinigame>();
-        if (guitarHeroMinigame == null)
-        {
-            guitarHeroMinigame = gameObject.AddComponent<FishWranglingMinigame>();
-        }
-
-        // Create Bullet Hell minigame
-        bulletHellMinigame = GetComponent<BulletHellFishMinigame>();
-        if (bulletHellMinigame == null)
-        {
-            bulletHellMinigame = gameObject.AddComponent<BulletHellFishMinigame>();
-        }
-
-        // Create Platformer minigame
-        platformerMinigame = GetComponent<PlatformerFishMinigame>();
-        if (platformerMinigame == null)
-        {
-            platformerMinigame = gameObject.AddComponent<PlatformerFishMinigame>();
-        }
+        PickWanderTarget();
+        ResetBuckCooldown();
     }
 
     void Update()
     {
         switch (currentState)
         {
-            case FishState.Idle:
-                UpdateIdle();
-                break;
-            case FishState.Wrangling:
-                UpdateWrangling();
-                break;
+            case FishState.Idle: UpdateIdle(); break;
+            case FishState.Approaching: UpdateApproaching(); break;
+            case FishState.Wrangling: UpdateWrangling(); break;
+            case FishState.Fleeing: UpdateFleeing(); break;
         }
     }
 
+    // ---------- Idle ----------
     private void UpdateIdle()
     {
-        // Simple slow circular movement
-        transform.position += transform.forward * idleSpeed * Time.deltaTime;
-        transform.Rotate(0f, 10f * Time.deltaTime, 0f);
+        if (SpawnArea == null) return;
+
+        if ((transform.position - wanderTarget).sqrMagnitude < 0.5f) PickWanderTarget();
+        SwimToward(wanderTarget, idleSpeed);
     }
 
-    private void UpdateWrangling()
+    private void PickWanderTarget()
     {
-        if (!isBeingWrangled) return;
+        wanderTarget = SpawnArea != null ? RandomPointInCollider(SpawnArea) : transform.position;
+    }
 
-        // On first frame of wrangling, calculate the starting angle based on current position
-        if (isFirstWrangleFrame)
+    private void SwimToward(Vector3 target, float speed)
+    {
+        Vector3 dir = target - transform.position;
+        if (dir.sqrMagnitude < 0.0001f) return;
+
+        Quaternion look = Quaternion.LookRotation(dir.normalized);
+        transform.rotation = Quaternion.Slerp(transform.rotation, look, turnSpeed * Time.deltaTime);
+        transform.position += transform.forward * speed * Time.deltaTime;
+    }
+
+    // ---------- Approaching spline ----------
+    private void UpdateApproaching()
+    {
+        if (spline == null) { currentState = FishState.Wrangling; return; }
+
+        Vector3 target = spline.Evaluate(splineT);
+        transform.position = Vector3.MoveTowards(transform.position, target, approachSpeed * Time.deltaTime);
+        Vector3 dir = target - transform.position;
+        if (dir.sqrMagnitude > 0.001f)
         {
-            // Calculate where we are relative to loop center
-            Vector3 offsetFromCenter = transform.position - loopCenter.position;
-            wrangleAngle = Mathf.Atan2(offsetFromCenter.z, offsetFromCenter.x);
-            isFirstWrangleFrame = false;
+            transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(dir), turnSpeed * 2f * Time.deltaTime);
         }
 
-        // Move in circular loop (smoothly continue from current angle)
-        wrangleAngle += (wrangleSpeed / wrangleLoopRadius) * Time.deltaTime;
+        if (dir.sqrMagnitude < 0.25f) currentState = FishState.Wrangling;
+    }
 
-        Vector3 offset = new Vector3(
-            Mathf.Cos(wrangleAngle) * wrangleLoopRadius,
-            0f,
-            Mathf.Sin(wrangleAngle) * wrangleLoopRadius
-        );
+    // ---------- Wrangling ----------
+    private void UpdateWrangling()
+    {
+        if (!isBeingWrangled || spline == null) return;
 
-        transform.position = loopCenter.position + offset;
-        transform.forward = new Vector3(-Mathf.Sin(wrangleAngle), 0f, Mathf.Cos(wrangleAngle));
+        float speed = wrangleSpeed * DifficultyModifier;
+        splineT = Mathf.Repeat(splineT + speed / spline.Length * Time.deltaTime, 1f);
 
-        // Handle bucking behavior
+        transform.position = spline.Evaluate(splineT);
+        Vector3 tangent = spline.EvaluateTangent(splineT);
+        if (tangent != Vector3.zero) transform.forward = tangent;
+
         UpdateBucking();
     }
 
@@ -158,18 +147,12 @@ public class FishWrangler : MonoBehaviour
         if (isBucking)
         {
             buckTimer -= Time.deltaTime;
-            if (buckTimer <= 0f)
-            {
-                EndBuck();
-            }
+            if (buckTimer <= 0f) EndBuck();
         }
         else
         {
             buckCooldownTimer -= Time.deltaTime;
-            if (buckCooldownTimer <= 0f)
-            {
-                StartBuck();
-            }
+            if (buckCooldownTimer <= 0f) StartBuck();
         }
     }
 
@@ -177,138 +160,147 @@ public class FishWrangler : MonoBehaviour
     {
         isBucking = true;
         buckTimer = buckDuration;
-
-        if (fishRenderer != null)
-        {
-            fishRenderer.material.color = buckingColor;
-        }
-
+        SetColor(buckingColor);
         Debug.Log("Fish is BUCKING! Use one hand only!");
     }
 
     private void EndBuck()
     {
         isBucking = false;
-        buckCooldownTimer = Random.Range(buckCooldownMin, buckCooldownMax);
+        ResetBuckCooldown();
+        SetColor(normalColor);
+    }
 
-        if (fishRenderer != null)
-        {
-            fishRenderer.material.color = normalColor;
-        }
+    private void ResetBuckCooldown()
+    {
+        // Higher difficulty => shorter cooldowns
+        buckCooldownTimer = Random.Range(buckCooldownMin, buckCooldownMax) / Mathf.Max(0.1f, DifficultyModifier);
+    }
+
+    private void SetColor(Color c)
+    {
+        if (fishRenderer == null) return;
+        Color current = fishRenderer.material.color;
+        c.a = current.a;
+        fishRenderer.material.color = c;
     }
 
     // Called whenever player grabs (one or two hands)
     public void OnGrabbedByPlayer(ExampleCharacterController player, bool leftHand, bool rightHand)
     {
-        // Only initialize once
-        if (isBeingWrangled) return;
+        if (isBeingWrangled || currentState == FishState.Fleeing) return;
 
         isBeingWrangled = true;
         wranglingPlayer = player;
-        currentState = FishState.Wrangling;
-        loopCenter.position = transform.position; // Center the loop at current position
-        isFirstWrangleFrame = true;
 
-        // Start the appropriate minigame based on selection
-        if (minigameType == MinigameType.GuitarHero)
+        spline = Manager.OnFishWrangled(this); // scares the rest of the layer
+        if (spline != null)
         {
-            if (guitarHeroMinigame != null)
-            {
-                guitarHeroMinigame.StartMinigame(this, player);
-            }
+            splineT = spline.GetClosestT(transform.position, out _);
+            currentState = FishState.Approaching;
         }
-        else if (minigameType == MinigameType.BulletHell)
+        else
         {
-            if (bulletHellMinigame != null)
-            {
-                bulletHellMinigame.StartMinigame(this, player);
-            }
-        }
-        else if (minigameType == MinigameType.Platformer)
-        {
-            if (platformerMinigame != null)
-            {
-                platformerMinigame.StartMinigame(this, player);
-            }
+            Debug.LogWarning($"Layer {LayerIndex} has no wrangling splines; fish cannot be wrangled.");
+            currentState = FishState.Wrangling;
         }
 
-        Debug.Log($"Fish wrangling started! Collect {notesRequiredToCapture} to capture!");
+        MinigameManager.Instance.StartMinigame(chosenMinigame, OnMinigameFinished);
+        Debug.Log($"Fish wrangling started ({chosenMinigame})! Collect {notesRequiredToCapture} to capture!");
     }
 
-    public void OnReleased()
+    private void OnMinigameFinished(bool success)
     {
+        if (!isBeingWrangled) return;
+        isBeingWrangled = false;
+
+        // Let go of the fish on the player side (clears currentFish, releases both hands)
+        if (wranglingPlayer != null)
+        {
+            wranglingPlayer.OnFishCaptured();
+            wranglingPlayer = null;
+        }
+
+        if (success && Definition != null && Definition.capturedFishItem != null)
+        {
+            // TODO: give Definition.capturedFishItem to the player's inventory
+        }
+
+        if (isBucking) EndBuck();
+        Manager.OnWrangleEnded(this, success);
+    }
+
+    /// <summary>
+    /// Called by the player controller when both hands let go (Approaching or Wrangling).
+    /// Stops the minigame and sends the fish away.
+    /// </summary>
+    public void OnReleasedByPlayer()
+    {
+        if (!isBeingWrangled) return;
         isBeingWrangled = false;
         wranglingPlayer = null;
-        currentState = FishState.Idle;
-        successfulNotesHit = 0;
-        isFirstWrangleFrame = false;
 
-        // End the active minigame
-        if (minigameType == MinigameType.GuitarHero && guitarHeroMinigame != null)
+        if (isBucking) EndBuck();
+
+        // Stop() doesn't invoke the completion callback, so OnMinigameFinished won't run twice
+        if (MinigameManager.Instance != null)
         {
-            guitarHeroMinigame.EndMinigame(false);
-        }
-        else if (minigameType == MinigameType.BulletHell && bulletHellMinigame != null)
-        {
-            bulletHellMinigame.EndMinigame(false);
-        }
-        else if (minigameType == MinigameType.Platformer && platformerMinigame != null)
-        {
-            platformerMinigame.EndMinigame(false);
+            MinigameManager.Instance.Stop();
         }
 
-        EndBuck();
-
-        Debug.Log("Fish escaped!");
+        Manager.OnWrangleEnded(this, false); // releases the spawn slot, scares the fish, unlocks the layer
     }
 
-    public void OnNoteHit()
+    // ---------- Fleeing ----------
+    /// <summary>Swim away from a point, then fade out and despawn.</summary>
+    public void Scare(Vector3 threatPosition)
     {
-        successfulNotesHit++;
+        if (currentState == FishState.Fleeing) return;
 
-        if (successfulNotesHit >= notesRequiredToCapture)
-        {
-            OnCaptureSuccess();
-        }
+        currentState = FishState.Fleeing;
+        isBeingWrangled = false;
+        Vector3 away = transform.position - threatPosition;
+        away.y = 0f;
+        if (away.sqrMagnitude < 0.01f) away = Random.insideUnitSphere;
+        fleeTarget = transform.position + away.normalized * fleeDistance;
+        fadeTimer = 0f;
+        fleeFading = true;
     }
 
-    public void OnNoteMissed()
+    private void UpdateFleeing()
     {
-        // Drain stamina on miss handled by minigame
-        Debug.Log("Missed note! Stamina drained!");
+        SwimToward(fleeTarget, fleeSpeed);
+
+        if (!fleeFading) return;
+        fadeTimer += Time.deltaTime;
+        float alpha = 1f - Mathf.Clamp01(fadeTimer / fleeFadeDuration);
+
+        if (fishRenderer != null)
+        {
+            Color c = fishRenderer.material.color;
+            c.a = alpha;
+            fishRenderer.material.color = c;
+        }
+
+        if (alpha <= 0f)
+        {
+            fleeFading = false;
+            Manager.OnFishDespawned(this);
+        }
     }
 
-    private void OnCaptureSuccess()
+    // ---------- Helpers ----------
+    public static Vector3 RandomPointInCollider(Collider col)
     {
-        Debug.Log("FISH CAPTURED!");
-
-        // Award item to player
-        if (wranglingPlayer != null && capturedFishItem != null)
+        Bounds b = col.bounds;
+        for (int i = 0; i < 20; i++)
         {
-            // Give item to player - you'll need to integrate with your inventory system
-            Debug.Log($"Player received: {capturedFishItem.name}");
+            Vector3 p = new Vector3(
+                Random.Range(b.min.x, b.max.x),
+                Random.Range(b.min.y, b.max.y),
+                Random.Range(b.min.z, b.max.z));
+            if (col.ClosestPoint(p) == p) return p; // point is inside the collider
         }
-
-        // End the active minigame
-        if (minigameType == MinigameType.GuitarHero && guitarHeroMinigame != null)
-        {
-            guitarHeroMinigame.EndMinigame(true);
-        }
-        else if (minigameType == MinigameType.BulletHell && bulletHellMinigame != null)
-        {
-            bulletHellMinigame.EndMinigame(true);
-        }
-        else if (minigameType == MinigameType.Platformer && platformerMinigame != null)
-        {
-            platformerMinigame.EndMinigame(true);
-        }
-
-        // Destroy or deactivate fish
-        Destroy(gameObject);
+        return b.center;
     }
-
-    public bool IsBucking() => isBucking;
-    public bool IsBeingWrangled() => isBeingWrangled;
-    public ExampleCharacterController GetWranglingPlayer() => wranglingPlayer;
-    public int GetNotesRequiredToCapture() => notesRequiredToCapture;
 }
