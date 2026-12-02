@@ -50,7 +50,7 @@ public class CheckpointManager : MonoBehaviour
     {
         if (currentCheckpointPosition != null)
         {
-            if (IsSceneLoaded(checkpointSceneName))
+            if (IsSceneLoaded(checkpointSceneName) || checkpointSceneName == "")
             {
                 TeleportToCheckpoint();
             }
