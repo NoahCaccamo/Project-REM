@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dfe90d14dc0f0c24690db95c5ccefad0, type: 3}
+  m_Name: Common Bass
+  m_EditorClassIdentifier: Assembly-CSharp::FishDefinition
+  fishName: Common Bass
+  description: This bass is freaking epic.
+  image: {fileID: 0}
+  baseValue: 10
+  sizeRange: {x: 0.8, y: 1.2}
+  rarity: 0
+  difficultyModifier: 1
+  possibleMinigames:
+  - {fileID: 1349081946572696365, guid: c8d54a908b9e8d241bfd1bfd2d025634, type: 3}
+  - {fileID: 8592058470182057084, guid: 32cfa047200c994458ea2d2f1c6cd829, type: 3}
+  capturedFishItem: {fileID: 11400000, guid: 20d9687fc045dc54da339329b233e4d6, type: 2}
+  fishPrefab: {fileID: 5946832293881798890, guid: d23bacf7b24442842b7fbd9a0e4009e3,
+    type: 3}
