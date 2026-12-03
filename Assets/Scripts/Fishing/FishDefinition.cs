@@ -30,10 +30,14 @@ public class FishDefinition : ScriptableObject
     {
 
     };
-
     [Header("Rewards / Spawning")]
     public ItemObject capturedFishItem;
     public GameObject fishPrefab; // prefab must have a FishWrangler
+    [Tooltip("Optional model for the catch notification and results screen. Falls back to the fish prefab.")]
+    public GameObject displayModel;
+
+    public string DisplayName => string.IsNullOrEmpty(fishName) ? name : fishName;
+    public GameObject DisplayModel => displayModel != null ? displayModel : fishPrefab;
 
     public float SpawnWeight {
         get {
