@@ -339,6 +339,15 @@
         "dev.yarnspinner.unity": "3.1.0"
       }
     },
+    "dev.yarnspinner.unity.samples": {
+      "version": "file:dev.yarnspinner.unity.samples",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {
+        "dev.yarnspinner.unity": "3.3.0",
+        "com.unity.shadergraph": "14.0.0"
+      }
+    },
     "com.unity.modules.accessibility": {
       "version": "1.0.0",
       "depth": 0,

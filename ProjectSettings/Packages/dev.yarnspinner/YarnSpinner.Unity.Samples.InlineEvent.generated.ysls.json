@@ -1,0 +1,9 @@
+{
+"version":3,
+"commands":[
+{"yarnName":"move","definitionName":"global::Yarn.Unity.Samples.MoveEvent.MoveCharacter","fileName":"Project-REM\\Assets\\Samples\\Yarn Spinner Samples\\3.3.0\\Inline Events\\MoveEvent.cs","language":"csharp","async":true,"containsErrors":false,"location":{"start":{"line":69,"character":37},"end":{"line":69,"character":50}},"parameters":[{"name":"endMarker","isParamsArray":false,"type":"string"}]}
+],
+"functions":[
+
+]
+}

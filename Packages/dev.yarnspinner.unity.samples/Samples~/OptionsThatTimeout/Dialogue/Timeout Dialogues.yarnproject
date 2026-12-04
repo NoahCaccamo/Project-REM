@@ -1,0 +1,17 @@
+{
+  "projectFileVersion": 5,
+  "sourceFiles": [
+    "**/*.yarn"
+  ],
+  "excludeFiles": [
+    "**/*~/*"
+  ],
+  "localisation": {},
+  "baseLanguage": "en",
+  "compilerOptions": {
+    "diagnosticsSeverity": {}
+  },
+  "definitions": [
+    "${workspaceRoot}/ProjectSettings/Packages/dev.yarnspinner/YarnSpinner.Unity.Samples.OptionsThatTimeout.generated.ysls.json"
+  ]
+}

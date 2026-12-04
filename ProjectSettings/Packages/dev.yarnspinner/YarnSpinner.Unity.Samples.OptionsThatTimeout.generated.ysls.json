@@ -1,0 +1,9 @@
+{
+"version":3,
+"commands":[
+{"yarnName":"auto_opt","definitionName":"global::Yarn.Unity.Samples.TimeoutOptionsView.SetSelectedOptionsToAutoComplete","fileName":"Project-REM\\Assets\\Samples\\Yarn Spinner Samples\\3.3.0\\Options That Timeout\\Scripts\\TimeoutOptionsView.cs","language":"csharp","async":false,"containsErrors":false,"location":{"start":{"line":164,"character":20},"end":{"line":164,"character":52}},"parameters":[{"name":"target","type":"instance","subtype":"TimeoutOptionsView","isParamsArray":false}],"documentation":"command to set the last highlighted option is selected after duration ends flag to be true"}
+],
+"functions":[
+
+]
+}

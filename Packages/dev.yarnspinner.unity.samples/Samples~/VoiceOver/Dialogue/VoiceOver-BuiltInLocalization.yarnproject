@@ -1,0 +1,36 @@
+{
+  "projectFileVersion": 5,
+  "sourceFiles": [
+    "**/*.yarn"
+  ],
+  "excludeFiles": [],
+  "localisation": {
+    "en": {
+      "assets": "assets-en/LipSync-en"
+    },
+    "es": {
+      "assets": "es-assets/LipSync-es",
+      "strings": "VoiceOver - es.csv"
+    },
+    "zh-Hans": {
+      "assets": "assets-zh/LipSync-zh",
+      "strings": "VoiceOver - zh_Hans.csv"
+    },
+    "pt-BR": {
+      "assets": "assets-pt-BR/LipSync-pt-BR",
+      "strings": "VoiceOver - pt_BR.csv"
+    },
+    "de": {
+      "assets": "assets-de/LipSync-de",
+      "strings": "VoiceOver - de.csv"
+    }
+  },
+  "baseLanguage": "en",
+  "definitions": [
+    "${workspaceRoot}/ProjectSettings/Packages/dev.yarnspinner/YarnSpinner.Unity.Samples.VoiceOver.generated.ysls.json",
+    "${workspaceRoot}/ProjectSettings/Packages/dev.yarnspinner/YarnSpinner.Unity.Samples.generated.ysls.json"
+  ],
+  "compilerOptions": {
+    "diagnosticsSeverity": {}
+  }
+}
