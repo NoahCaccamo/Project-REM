@@ -47,7 +47,7 @@ namespace KinematicCharacterController.Examples
                 string colorTag = GetSpeedColorTag(currentSpeed);
 
                 string momentumBar = GetMomentumBar();
-                speedDisplay.text = $"{colorTag}{currentSpeed:F1}</color> m/s\n{momentumBar}\nDashes: {_airDashesRemaining}/{MaxAirDashes}";
+                speedDisplay.text = $"{colorTag}{currentSpeed:F1}</color> m/s"; //\n{momentumBar}\nDashes: {_airDashesRemaining}/{MaxAirDashes}";
 
             }
         }

@@ -57,6 +57,9 @@ public class FishWrangler : MonoBehaviour
     private float fadeTimer;
     private bool fleeFading;
 
+    // This should be used by like fish manager or handled by data. Treat as temporary for now.
+    public float SizeMultiplier { get; private set; } = 1f;
+
     public void Initialize(FishManager manager, int layerIndex, FishDefinition definition, Collider spawnArea)
     {
         Manager = manager;
@@ -64,8 +67,8 @@ public class FishWrangler : MonoBehaviour
         Definition = definition;
         SpawnArea = spawnArea;
 
-        float size = Random.Range(definition.sizeRange.x, definition.sizeRange.y);
-        transform.localScale *= size;
+        SizeMultiplier = Random.Range(definition.sizeRange.x, definition.sizeRange.y);
+        transform.localScale *= SizeMultiplier;
 
         if (definition.possibleMinigames.Count > 0)
         {
@@ -214,16 +217,15 @@ public class FishWrangler : MonoBehaviour
         if (!isBeingWrangled) return;
         isBeingWrangled = false;
 
-        // Let go of the fish on the player side (clears currentFish, releases both hands)
         if (wranglingPlayer != null)
         {
             wranglingPlayer.OnFishCaptured();
             wranglingPlayer = null;
         }
 
-        if (success && Definition != null && Definition.capturedFishItem != null)
+        if (success && Definition != null)
         {
-            // TODO: give Definition.capturedFishItem to the player's inventory
+            FishEvents.RaiseFishCaught(new CaughtFish(Definition, SizeMultiplier));
         }
 
         if (isBucking) EndBuck();

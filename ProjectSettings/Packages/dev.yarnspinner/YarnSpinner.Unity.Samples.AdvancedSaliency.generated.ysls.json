@@ -1,0 +1,9 @@
+{
+"version":3,
+"commands":[
+{"yarnName":"start_level","definitionName":"global::Yarn.Unity.Samples.LevelGod.SpawnLevel","fileName":"Project-REM\\Assets\\Samples\\Yarn Spinner Samples\\3.3.0\\Advanced Saliency\\Scripts\\LevelGod.cs","language":"csharp","async":false,"containsErrors":false,"location":{"start":{"line":26,"character":27},"end":{"line":26,"character":37}},"parameters":[]}
+],
+"functions":[
+
+]
+}

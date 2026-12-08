@@ -20,6 +20,13 @@ namespace KinematicCharacterController.Examples
         private const string HorizontalInput = "Horizontal";
         private const string VerticalInput = "Vertical";
 
+        public static ExamplePlayer Instance { get; private set; }
+
+        private void Awake()
+        {
+            Instance = this;
+        }
+
         private void Start()
         {
             Object.DontDestroyOnLoad(this.gameObject);
@@ -109,8 +116,15 @@ namespace KinematicCharacterController.Examples
         scrollInput = 0f;
 #endif
 
+
+            if (InDialogue && _dialogueLookTarget != null)
+            {
+                // Dialogue: lock look input and interpolate the camera toward the NPC
+                lookInputVector = Vector3.zero;
+                CharacterCamera.SmoothLookAt(_dialogueLookTarget.position, Time.deltaTime, DialogueLookSharpness);
+            }
             // Fish wrangling with both hands: lock look input and face the point between the hands
-            if (Character.TryGetWrangleLookPoint(out Vector3 wrangleLookPoint))
+            else if (Character.TryGetWrangleLookPoint(out Vector3 wrangleLookPoint))
             {
                 lookInputVector = Vector3.zero;
                 CharacterCamera.SmoothLookAt(wrangleLookPoint, Time.deltaTime, WrangleLookSharpness);
@@ -162,6 +176,15 @@ namespace KinematicCharacterController.Examples
 
             characterInputs.SprintDown = Input.GetKeyDown(KeyCode.LeftShift);
 
+            // No movement, jumping or hand input while talking
+            if (InDialogue)
+            {
+                characterInputs = new PlayerCharacterInputs
+                {
+                    CameraRotation = characterInputs.CameraRotation
+                };
+            }
+
             // Apply inputs to character
             Character.SetInputs(ref characterInputs);
         }
@@ -171,5 +194,23 @@ namespace KinematicCharacterController.Examples
         {
             return EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
         }
+
+        [Header("Dialogue")]
+        public float DialogueLookSharpness = 5f;
+        public bool InDialogue { get; private set; }
+        private Transform _dialogueLookTarget;
+
+        public void EnterDialogue(Transform lookTarget)
+        {
+            _dialogueLookTarget = lookTarget;
+            InDialogue = true;
+        }
+
+        public void ExitDialogue()
+        {
+            InDialogue = false;
+            _dialogueLookTarget = null;
+        }
+
     }
 }

@@ -7,6 +7,12 @@
       "dependencies": {},
       "url": "https://packages.unity.com"
     },
+    "com.febucci.text-animator-unity": {
+      "version": "file:com.febucci.text-animator-unity",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {}
+    },
     "com.unity.2d.sprite": {
       "version": "1.0.0",
       "depth": 0,
@@ -126,8 +132,8 @@
       "url": "https://packages.unity.com"
     },
     "com.unity.inputsystem": {
-      "version": "1.17.0",
-      "depth": 0,
+      "version": "1.19.0",
+      "depth": 1,
       "source": "registry",
       "dependencies": {
         "com.unity.modules.uielements": "1.0.0"
@@ -300,6 +306,56 @@
         "com.unity.modules.jsonserialize": "1.0.0"
       },
       "url": "https://packages.unity.com"
+    },
+    "dev.yarnspinner.unity": {
+      "version": "file:dev.yarnspinner.unity",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {}
+    },
+    "dev.yarnspinner.unity.addons.classicrpg": {
+      "version": "file:dev.yarnspinner.unity.addons.classicrpg",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {
+        "dev.yarnspinner.unity": "3.2.0",
+        "com.unity.cinemachine": "3.1.7",
+        "com.unity.inputsystem": "1.19.0"
+      }
+    },
+    "dev.yarnspinner.unity.addons.snaaake": {
+      "version": "file:dev.yarnspinner.unity.addons.snaaake",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {
+        "dev.yarnspinner.unity": "3.2.1"
+      }
+    },
+    "dev.yarnspinner.unity.addons.textanimator": {
+      "version": "file:dev.yarnspinner.unity.addons.textanimator",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {
+        "dev.yarnspinner.unity": "3.1.0"
+      }
+    },
+    "dev.yarnspinner.unity.addons.textanimator-extras": {
+      "version": "file:dev.yarnspinner.unity.addons.textanimator-extras",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {
+        "dev.yarnspinner.unity": "3.1.0",
+        "dev.yarnspinner.unity.addons.textanimator": "3.1.0"
+      }
+    },
+    "dev.yarnspinner.unity.samples": {
+      "version": "file:dev.yarnspinner.unity.samples",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {
+        "dev.yarnspinner.unity": "3.3.0",
+        "com.unity.shadergraph": "14.0.0"
+      }
     },
     "com.unity.modules.accessibility": {
       "version": "1.0.0",

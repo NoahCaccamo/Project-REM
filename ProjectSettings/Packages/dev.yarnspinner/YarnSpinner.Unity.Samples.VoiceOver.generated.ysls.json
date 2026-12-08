@@ -1,0 +1,11 @@
+{
+"version":3,
+"commands":[
+{"yarnName":"fade_down","definitionName":"global::Yarn.Unity.Samples.FadeOutEffectView.FadeDown","fileName":"Project-REM\\Assets\\Samples\\Yarn Spinner Samples\\3.3.0\\Voiceover and Localisation\\Scripts\\FadeOutEffectView.cs","language":"csharp","async":true,"containsErrors":false,"location":{"start":{"line":37,"character":31},"end":{"line":37,"character":39}},"parameters":[{"name":"duration","defaultValue":"1","isParamsArray":false,"type":"number"},{"name":"wait","defaultValue":"false","isParamsArray":false,"type":"bool"}]},
+{"yarnName":"fade_up","definitionName":"global::Yarn.Unity.Samples.FadeOutEffectView.FadeUp","fileName":"Project-REM\\Assets\\Samples\\Yarn Spinner Samples\\3.3.0\\Voiceover and Localisation\\Scripts\\FadeOutEffectView.cs","language":"csharp","async":true,"containsErrors":false,"location":{"start":{"line":30,"character":31},"end":{"line":30,"character":37}},"parameters":[{"name":"duration","defaultValue":"1","isParamsArray":false,"type":"number"},{"name":"wait","defaultValue":"false","isParamsArray":false,"type":"bool"}]},
+{"yarnName":"set_fade_color","definitionName":"global::Yarn.Unity.Samples.FadeOutEffectView.SetFadeColor","fileName":"Project-REM\\Assets\\Samples\\Yarn Spinner Samples\\3.3.0\\Voiceover and Localisation\\Scripts\\FadeOutEffectView.cs","language":"csharp","async":true,"containsErrors":false,"location":{"start":{"line":24,"character":31},"end":{"line":24,"character":43}},"parameters":[{"name":"opacity","isParamsArray":false,"type":"number"}]}
+],
+"functions":[
+
+]
+}

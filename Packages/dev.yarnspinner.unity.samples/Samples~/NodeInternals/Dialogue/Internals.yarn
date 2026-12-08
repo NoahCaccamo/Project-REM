@@ -1,0 +1,97 @@
+﻿title: Start
+---
+<<once>>
+    Capsley: Hello! This sample shows off how you can explore the internals of Yarn Spinner to extract more information.
+    -> Skip explanation
+        Capsley: Understood!
+    -> Tell me more!
+        Capsley: Can do! So, this is for when you want more information from nodes.
+        <<detour explainer>>
+<<endonce>>
+
+Capsley: Now it's time to see it in action!
+
+-> Launch with the "preload"
+    <<preload_command_assets>>
+-> Launch without the "preload"
+    <<clear_preload>>
+
+<<jump commands>>
+===
+
+title: explainer
+---
+Capsley: In this case, what we do is get a list of all the commands inside a node.
+Player: Why?
+Capsley: Well, imagine you had a command that needs to load a bunch of assets to work.
+Capsley: You don't want those to take a long time to load when the command is reached! It'll interrupt the flow!
+Capsley: So, it would be great to have all of those assets loaded ahead of time.
+
+-> Go on...
+-> Is this the best way?
+    Capsley: Depends on what you mean by best!
+    <<detour alternate>>
+-> Is this the only way?
+    Capsley: Definitely not!
+    <<detour alternate>>
+
+Capsley: So, what we are going to do is inside commands we are going to grab all the commands.
+Capsley: Then we will grab the parameters for each command...
+Capsley: ...and use that to make a list of assets we'd need to load!
+
+-> Very cool!
+    Capsley: Agreed!!
+-> How does it work?
+    <<detour details>>
+
+Player: Neat
+===
+
+title: alternate
+---
+Capsley: Arguably, a better way to do this is to define the necessary assets in the header of the node.
+Capsley: If you did it this way, it's more accessible and easier to access without all the steps we take here.
+Capsley: Or you could do this entirely outside of Yarn Spinner!
+Capsley: If you know what assets are needed for the level, just make it part of the level load system.
+Capsley: That way, it also works for assets beyond those that are necessary for your dialogue!
+
+-> If there are other or better ways to do it, why do this?
+    Capsley: Well, for a start it lets us write this sample!
+    Capsley: And this allows your writers to not have to worry about the Unity side of things.
+    Capsley: They can just write the commands and have it all work!
+    Capsley: It's more friendly, at a cost of more upfront work.
+-> Makes sense!
+===
+
+title: details
+---
+Capsley: This works by grabbing the compiled program out of the Yarn Project.
+Capsley: That's essentially just a list of instructions!
+Capsley: Each instruction means something different, but in our case what we want is any RunCommand instruction.
+Capsley: From here, we then get the text of the command, and use that to work out what asset to "load".
+Player: Why did you say "load" like that? Like, in quotes?
+Capsley: Because we aren't actually going to load anything, just list what we [i]would[/i] load!
+
+-> Are there any caveats to be wary of?
+    Capsley: The main thing is this will tell you about [i]all[/i] of the commands in the Yarn script.
+    Player: All?
+    Capsley: Yes! So even commands that are never actually reached would still be picked up!
+-> Gotcha
+===
+
+title: commands
+---
+Capsley: This node has a lot of commands in it, which are intended to simulate a bunch of commands that need to load assets and resources.
+<<set_background castle>>
+<<set_music "cool beats to slay dragons to">>
+<<character_avatar Glenn>>
+<<character_avatar Liz>>
+<<character_avatar EvilDave>>
+<<character_avatar RegularDave>>
+Capsley: Aaaaaaand... [pause/] done!
+Player: But I didn't see anything?
+Capsley: Well, that's because we aren't actually doing anything, just showing how you'd do it!
+Capsley: But if the conversation stopped and paused for a long time, that was due to the "load", and you can see this in the Console tab also!
+Capsley: And if everything just happened instantly, that's because it was already "loaded"
+Capsley: Check out [link="12eca831686484cacaf0c924b6c8a996"]CommandAssetPreloader[/link] for the details on how it all works.
+===

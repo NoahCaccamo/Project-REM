@@ -46,8 +46,12 @@ public class CheckpointManager : MonoBehaviour
         return false;
     }
 
-    public void RespawnAtCheckpoint()
+    private System.Action onRespawned;
+
+    public void RespawnAtCheckpoint(System.Action onRespawned = null)
     {
+        this.onRespawned = onRespawned;
+
         if (currentCheckpointPosition != null)
         {
             if (IsSceneLoaded(checkpointSceneName) || checkpointSceneName == "")
@@ -67,6 +71,7 @@ public class CheckpointManager : MonoBehaviour
             // respawn at default position?
         }
     }
+
     private void TeleportToCheckpoint()
     {
         if (currentCheckpointPosition != null && Character != null && Character.Motor != null)
@@ -76,6 +81,10 @@ public class CheckpointManager : MonoBehaviour
             // Character.Motor.SetRotation(currentCheckpoint.rotation);
             SetLookRotation();
             Character.Motor.BaseVelocity = Vector3.zero;
+
+            System.Action callback = onRespawned;
+            onRespawned = null;
+            callback?.Invoke();
         }
     }
 
