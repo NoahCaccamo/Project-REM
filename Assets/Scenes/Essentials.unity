@@ -3382,7 +3382,6 @@ GameObject:
   m_Component:
   - component: {fileID: 821006766}
   - component: {fileID: 821006765}
-  - component: {fileID: 821006764}
   m_Layer: 0
   m_Name: EventSystem
   m_TagString: Untagged
@@ -3390,26 +3389,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &821006764
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 821006763}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4f231c4fb786f3946a6b90b886c48677, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  m_SendPointerHoverToParent: 1
-  m_HorizontalAxis: Horizontal
-  m_VerticalAxis: Vertical
-  m_SubmitButton: Jump
-  m_CancelButton: Cancel
-  m_InputActionsPerSecond: 10
-  m_RepeatDelay: 0.5
-  m_ForceModuleActive: 0
 --- !u!114 &821006765
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4207,6 +4186,7 @@ MonoBehaviour:
   CharacterCamera: {fileID: 5530455799321397187}
   BackpackSurface: {fileID: 1113142809}
   WrangleLookSharpness: 6
+  DialogueLookSharpness: 5
 --- !u!4 &1004713170
 Transform:
   m_ObjectHideFlags: 0
