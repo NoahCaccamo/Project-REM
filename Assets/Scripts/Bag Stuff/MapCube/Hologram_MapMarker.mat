@@ -26,7 +26,7 @@ Material:
     m_Ints: []
     m_Floats:
     - _CoreBoost: 3.25
-    - _DashSize: 2
+    - _DashSize: 1
     - _OccludedAlpha: 1
     - _OccludedBoost: 2
     - _OccludedBrightness: 1
