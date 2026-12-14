@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 61ca69d5d65dbbd41bab895c774f3485, type: 3}
+  m_Name: Hologram Map
+  m_EditorClassIdentifier: Assembly-CSharp::MapItemObject
+  prefab: {fileID: 1920084171767233711, guid: f356da7718113b942b093f02f6a46f0e, type: 3}
+  altPrefab: {fileID: 0}
+  heldModel: {fileID: 7383973406994316804, guid: 05b05c4fa2b12f84594ea4131c575fc4,
+    type: 3}
+  bagPrefabPhysics: {fileID: 0}
+  bagPrefabVisual: {fileID: 0}
+  type: 3
+  description: 
+  startingWaypoints:
+  - id: camp
+    label: Camp
+    worldPosition: {x: 250, y: 0, z: -80}
+    color: {r: 0.0071456432, g: 1, b: 0, a: 0}

@@ -4,9 +4,9 @@ using Yarn.Unity;
 /// FoodType
 /// </summary>
 /// <remarks>
-/// Automatically generated from Yarn project at Assets/Samples/CustomActions/CustomActions.yarnproject.
+/// Automatically generated from Yarn project at Assets/Samples/Yarn Spinner Samples/3.3.0/Custom Actions/CustomActions.yarnproject.
 /// </remarks>
-[System.CodeDom.Compiler.GeneratedCode("YarnSpinner", "3.2.4.0")]
+[System.CodeDom.Compiler.GeneratedCode("YarnSpinner", "3.3.2.0")]
 [Yarn.Unity.Attributes.YarnGeneratedEnum(Yarn.Shared.YarnEnum.BackingType.String)]
 public enum FoodType {
 
@@ -47,7 +47,7 @@ public enum FoodType {
     Blueberry = 2032018643,
 }
 
-[System.CodeDom.Compiler.GeneratedCode("YarnSpinner", "3.2.4.0")]
+[System.CodeDom.Compiler.GeneratedCode("YarnSpinner", "3.3.2.0")]
 internal static class CustomFunctionsVariablesTypeExtensions {
     internal static string GetBackingValue(this FoodType enumValue) {
         switch (enumValue) {
@@ -64,7 +64,7 @@ internal static class CustomFunctionsVariablesTypeExtensions {
         }
     }
 }
-[System.CodeDom.Compiler.GeneratedCode("YarnSpinner", "3.2.4.0")]
+[System.CodeDom.Compiler.GeneratedCode("YarnSpinner", "3.3.2.0")]
 public static class FoodTypeEnumHelper
 {
     public static bool TryGetFoodTypeFromBacking(string backingInput, out FoodType foodtype)
@@ -116,7 +116,7 @@ public static class FoodTypeEnumHelper
         return false;
     }
 }
-[System.CodeDom.Compiler.GeneratedCode("YarnSpinner", "3.2.4.0")]
+[System.CodeDom.Compiler.GeneratedCode("YarnSpinner", "3.3.2.0")]
 public partial class CustomFunctionsVariables : Yarn.Unity.InMemoryVariableStorage, Yarn.Unity.IGeneratedVariableStorage {
     // Accessor for FoodType $desired_food
     /// <summary>
