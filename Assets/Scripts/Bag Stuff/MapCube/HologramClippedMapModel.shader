@@ -6,7 +6,7 @@ Shader "Hologram/ClippedMapModel"
         [HDR] _HighColor ("High Color", Color) = (0.5, 1, 1, 1)
         [HDR] _RimColor ("Rim Color", Color) = (0.8, 1, 1, 1)
         _HeightGradient ("Height For Full High Color (local)", Float) = 0.05
-        _SideDarkness ("Side Face Darkness", Range(0, 1)) = 0.55
+        _SideDarkness ("Side Face Darkness", Range(0, 1)) = 0.85 // 0.55 by default
         _RimPower ("Rim Power", Range(0.5, 8)) = 4.5 // was 2.5 by default
         _BaseAlpha ("Base Alpha", Range(0, 1)) = 0.55
         _ScanDensity ("Scanline Density", Float) = 400

@@ -6,6 +6,7 @@ Shader "Hologram/MapMarker"
         _CoreBoost ("Visible Brightness Boost", Range(1, 8)) = 2.5
         _OccludedAlpha ("Occluded Alpha", Range(0, 1)) = 0.85
         _OccludedBoost ("Occluded Brightness Boost", Range(0.5, 8)) = 2
+        _DashSize ("Occluded Dash Size (pixels)", Float) = 3
     }
 
     SubShader
@@ -26,6 +27,7 @@ Shader "Hologram/MapMarker"
             float _CoreBoost;
             float _OccludedAlpha;
             float _OccludedBoost;
+            float _DashSize;
         CBUFFER_END
 
         struct Attributes
@@ -72,7 +74,7 @@ Shader "Hologram/MapMarker"
             ENDHLSL
         }
 
-        // Marker behind the miniature: solid colour, no dashes, replaces the hologram behind it
+        // Marker behind the miniature: solid-colour dashes, replaces the hologram behind them
         Pass
         {
             Name "MarkerOccluded"
@@ -89,6 +91,11 @@ Shader "Hologram/MapMarker"
 
             half4 frag (Varyings input) : SV_Target
             {
+                // Diagonal dashes in screen space
+                float2 pixel = input.positionCS.xy / max(1.0, _DashSize);
+                float dash = frac((pixel.x + pixel.y) * 0.5);
+                clip(dash - 0.5);
+
                 return half4(_BaseColor.rgb * _OccludedBoost, _OccludedAlpha);
             }
             ENDHLSL
