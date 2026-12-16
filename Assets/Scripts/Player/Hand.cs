@@ -57,15 +57,11 @@ public class Hand
         Debug.Log($"{name} picked up {heldItem.name}");
     }
 
-    public void Drop()
+    public ItemObject Drop()
     {
-        if (IsEmpty) return;
+        if (IsEmpty) return null;
 
-        if (heldItem != null)
-        {
-           //  GameObject dropped = GameObject.Instantiate(heldItem.prefab, attachPoint.position, attachPoint.rotation);
-            // dropped.AddComponent<ItemPickup>().SetItemData(heldItem);
-        }
+        ItemObject dropped = heldItem;
 
         // Hide the item model
         if (controller != null)
@@ -74,6 +70,7 @@ public class Hand
         }
 
         heldItem = null;
+        return dropped;
     }
 
     public void Use(PlayerContext context)

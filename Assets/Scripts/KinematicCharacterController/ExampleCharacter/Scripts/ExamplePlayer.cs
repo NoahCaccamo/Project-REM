@@ -80,6 +80,12 @@ namespace KinematicCharacterController.Examples
                 #endif
             }
 
+            if (!InDialogue)
+            {
+                if (Input.GetKeyDown(KeyCode.Alpha1)) Character.DropHeldItem(false); // left hand
+                if (Input.GetKeyDown(KeyCode.Alpha3)) Character.DropHeldItem(true);  // right hand
+            }
+
             HandleCharacterInput();
         }
 
