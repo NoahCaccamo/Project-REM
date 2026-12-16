@@ -32,6 +32,12 @@ public class HandController : MonoBehaviour
     /// </summary>
     public bool IsOnCooldown => isReturning;
 
+    /// <summary>
+    /// True while the held item is using this hand's button (e.g. the map is being raised).
+    /// The character controller won't try to grab walls while this is set.
+    /// </summary>
+    public bool IsUsingItem { get; set; }
+
     [Header("Hand Visual")]
     [SerializeField] private Transform handModelParent; // REDUNDANT, USE ANCHOR
     [SerializeField] public GameObject currentHandModel;

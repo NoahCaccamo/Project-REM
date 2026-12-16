@@ -820,12 +820,12 @@ namespace KinematicCharacterController.Examples
                 Interact(true);
             }
 
-            if (wantsGrabL && !isGrabbingL && !LeftHandController.IsOnCooldown)
+            if (wantsGrabL && !isGrabbingL && !LeftHandController.IsOnCooldown && !LeftHandController.IsUsingItem)
             {
                 TryGrabL();
             }
 
-            if (wantsGrabR && !isGrabbingR && !RightHandController.IsOnCooldown)
+            if (wantsGrabR && !isGrabbingR && !RightHandController.IsOnCooldown && !RightHandController.IsUsingItem)
             {
                 TryGrabR();
             }
